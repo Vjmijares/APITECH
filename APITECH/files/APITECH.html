@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APITECH — Beehive Weather Intelligence</title>
+  <meta name="description" content="APITECH by OMG Orchard — Real-time weather guidance for Philippine beekeepers." />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════
+     HONEYCOMB BACKGROUND (shared)
+═══════════════════════════════════════════════════ -->
+<div class="hex-bg" id="hex-bg-el">
+  <svg viewBox="0 0 500 900" preserveAspectRatio="xMidYMid slice" id="hex-svg"></svg>
+</div>
+
+<!-- ════════════════════════════════════════════════
+     SCREEN A — SIGN IN
+═══════════════════════════════════════════════════ -->
+<div id="screen-auth" class="screen active">
+  <div class="auth-wrap">
+    <div class="auth-brand">
+      <svg class="logo-lg" viewBox="0 0 88 88" fill="none">
+        <polygon points="44,6 76,24 76,60 44,78 12,60 12,24" fill="none" stroke="#FFB800" stroke-width="2" opacity="0.35"/>
+        <polygon points="44,16 68,30 68,58 44,72 20,58 20,30" fill="none" stroke="#FFB800" stroke-width="1" opacity="0.2"/>
+        <ellipse cx="44" cy="52" rx="12" ry="15" fill="#FFB800"/>
+        <rect x="32" y="45" width="24" height="5" rx="2.5" fill="#060810" opacity="0.38"/>
+        <rect x="32" y="53" width="24" height="5" rx="2.5" fill="#060810" opacity="0.38"/>
+        <ellipse cx="44" cy="36" rx="9" ry="8" fill="#CC8800"/>
+        <ellipse cx="32" cy="43" rx="10" ry="4.5" fill="white" opacity="0.75" transform="rotate(-22 32 43)"/>
+        <ellipse cx="56" cy="43" rx="10" ry="4.5" fill="white" opacity="0.75" transform="rotate(22 56 43)"/>
+        <circle cx="40.5" cy="34" r="2" fill="#060810"/>
+        <circle cx="47.5" cy="34" r="2" fill="#060810"/>
+        <line x1="44" y1="67" x2="44" y2="74" stroke="#CC8800" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-name">APITECH</span>
+      <p class="brand-sub">by OMG Orchard</p>
+    </div>
+
+    <div class="auth-card">
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="login" onclick="switchAuthMode('login')">Sign In</button>
+        <button class="tab-btn" data-tab="register" onclick="switchAuthMode('register')">Create Account</button>
+      </div>
+
+      <div id="field-name" class="field hidden">
+        <label>FULL NAME</label>
+        <input type="text" id="inp-name" placeholder="Your full name" />
+      </div>
+      <div class="field">
+        <label>EMAIL ADDRESS</label>
+        <input type="email" id="inp-email" placeholder="you@email.com" autocomplete="email" />
+      </div>
+      <div class="field">
+        <label>PASSWORD</label>
+        <div class="pw-wrap">
+          <input type="password" id="inp-pass" placeholder="Min. 6 characters" autocomplete="current-password" />
+          <button class="pw-toggle" onclick="togglePasswordVisibility()" id="pw-toggle-btn" title="Show/hide password">
+            <svg id="eye-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/>
+              <line x1="1" y1="1" x2="23" y2="23"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="auth-error" class="error-box hidden"></div>
+
+      <!-- Remember Me -->
+      <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1.1rem;">
+        <input type="checkbox" id="inp-remember" checked
+          style="width:16px;height:16px;accent-color:#FFB800;cursor:pointer;" />
+        <label for="inp-remember"
+          style="color:rgba(140,170,220,0.7);font-size:0.8rem;cursor:pointer;user-select:none;">
+          Remember me on this device
+        </label>
+      </div>
+
+      <button class="btn-primary" id="auth-submit-btn" onclick="submitAuth()">Sign In →</button>
+    </div>
+
+    <p class="auth-footer">© 2025 OMG Orchard · APITECH · All rights reserved</p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════
+     SCREEN B — PIN LOCATION
+═══════════════════════════════════════════════════ -->
+<div id="screen-pin" class="screen">
+
+  <!-- Top bar -->
+  <div class="navbar" style="position:relative;z-index:10;">
+    <svg class="logo-md" viewBox="0 0 88 88" fill="none">
+      <polygon points="44,6 76,24 76,60 44,78 12,60 12,24" fill="none" stroke="#FFB800" stroke-width="2" opacity="0.35"/>
+      <ellipse cx="44" cy="52" rx="12" ry="15" fill="#FFB800"/>
+      <ellipse cx="44" cy="36" rx="9" ry="8" fill="#CC8800"/>
+    </svg>
+    <div class="brand">
+      <span class="brand-name" style="font-size:1rem;">APITECH</span>
+      <span class="brand-by">by OMG Orchard</span>
+    </div>
+    <div class="spacer"></div>
+    <span class="user-name" id="pin-username"></span>
+  </div>
+
+  <!-- Manual banner -->
+  <div class="manual-banner" id="manual-banner">
+    <span>👆</span>
+    <div>
+      <div class="title">GPS unavailable — tap the map to pin your hive location</div>
+      <div class="sub">You can also drag the 🐝 pin after placing it</div>
+    </div>
+    <button class="btn-ghost" onclick="requestGPS()" style="margin-left:auto;flex-shrink:0;padding:0.3rem 0.75rem;font-size:0.72rem;">
+      📡 Try GPS
+    </button>
+  </div>
+
+  <!-- Map -->
+  <div id="map">
+    <div id="leaflet-map"></div>
+
+    <!-- Idle overlay -->
+    <div class="map-overlay" id="idle-overlay" style="background:rgba(6,8,16,0.55);backdrop-filter:blur(3px);">
+      <div class="map-card">
+        <div style="font-size:3rem;">📍</div>
+        <h2>Pin Your Hive</h2>
+        <p>Show your exact location so APITECH can pull live weather data for your hive.</p>
+        <button class="btn-primary" onclick="requestGPS()" style="display:flex;align-items:center;justify-content:center;gap:0.5rem;">
+          <span>📡</span> See My Location
+        </button>
+        <p style="color:rgba(140,170,220,0.28);font-size:0.62rem;margin:0.85rem 0 0;">
+          Or tap anywhere on the map to pin manually
+        </p>
+      </div>
+    </div>
+
+    <!-- Finding overlay -->
+    <div class="finding-overlay hidden" id="finding-overlay">
+      <div class="finding-card">
+        <div style="font-size:2.5rem;animation:bspin 1s linear infinite;">📡</div>
+        <p class="title">Finding your location…</p>
+        <p class="sub">Allow location access when prompted</p>
+      </div>
+    </div>
+
+    <!-- Tap hint (manual, no pin yet) -->
+    <div class="tap-hint hidden" id="tap-hint">
+      <span>👇 Tap the map to drop your 🐝 hive pin</span>
+    </div>
+  </div>
+
+  <!-- Bottom confirm panel -->
+  <div class="pin-bottom hidden" id="pin-bottom">
+    <div class="pin-info">
+      <div class="pin-icon"><span>🐝</span></div>
+      <div style="flex:1;min-width:0;">
+        <div class="pin-addr" id="pin-addr">Getting address…</div>
+        <div class="pin-coords" id="pin-coords"></div>
+        <div class="pin-hint">Tap map or drag 🐝 to adjust</div>
+      </div>
+    </div>
+    <div class="pin-actions">
+      <button class="btn-ghost" onclick="requestGPS()" id="redetect-btn">📡 Re-detect</button>
+      <button class="btn-primary" onclick="confirmPin()" id="confirm-pin-btn" style="flex:1;">
+        ✓ Confirm This Location
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════
+     SCREEN C — DASHBOARD
+═══════════════════════════════════════════════════ -->
+<div id="screen-dash" class="screen">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <svg class="logo-sm" viewBox="0 0 88 88" fill="none">
+      <polygon points="44,6 76,24 76,60 44,78 12,60 12,24" fill="none" stroke="#FFB800" stroke-width="2" opacity="0.35"/>
+      <ellipse cx="44" cy="52" rx="12" ry="15" fill="#FFB800"/>
+      <ellipse cx="44" cy="36" rx="9" ry="8" fill="#CC8800"/>
+    </svg>
+    <div class="brand">
+      <span class="brand-name" style="font-size:1rem;">APITECH</span>
+      <span class="brand-by">by OMG Orchard</span>
+    </div>
+    <span class="live-badge">LIVE</span>
+    <div class="spacer"></div>
+    <span class="user-name" id="dash-username"></span>
+    <button class="btn-ghost" onclick="goRepin()" style="padding:0.22rem 0.6rem;font-size:0.7rem;">📍 Re-pin</button>
+    <button class="btn-ghost" onclick="goLogout()" style="padding:0.22rem 0.6rem;font-size:0.7rem;border-color:rgba(255,255,255,0.08);">Sign out</button>
+  </nav>
+
+  <div class="main-content z1">
+
+    <!-- Location bar -->
+    <div class="loc-bar">
+      <span class="loc-icon">📍</span>
+      <div style="flex:1;">
+        <div class="loc-name"  id="loc-name"></div>
+        <div class="loc-coords" id="loc-coords-bar"></div>
+      </div>
+      <div class="loc-time">
+        <span id="loc-time-label"></span>
+        <button class="btn-ghost" onclick="loadWeather()" style="padding:0.12rem 0.45rem;font-size:0.62rem;color:var(--accent);">↺</button>
+      </div>
+    </div>
+
+    <!-- Mini map -->
+    <div class="tile-map" id="tile-map-wrap">
+      <div class="map-label">📍 <span id="tile-map-label"></span></div>
+      <canvas id="tile-canvas" width="680" height="160" style="width:100%;height:100%;filter:brightness(0.72) saturate(0.7) hue-rotate(195deg);"></canvas>
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-100%);z-index:5;">
+        <div style="width:32px;height:32px;background:linear-gradient(135deg,#FFB800,#FFD966);border:3px solid #060810;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 4px 16px rgba(255,184,0,0.8);display:flex;align-items:center;justify-content:center;">
+          <span style="transform:rotate(45deg);font-size:13px;line-height:26px;display:block;text-align:center;">🐝</span>
+        </div>
+      </div>
+      <div class="osm-credit">© OpenStreetMap</div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-spinner" id="dash-loading">
+      <div class="bee">🐝</div>
+      <p>Fetching weather data…</p>
+    </div>
+
+    <!-- Error -->
+    <div id="dash-error" class="hidden" style="text-align:center;padding:2.5rem 1rem;">
+      <div style="font-size:2.5rem;margin-bottom:0.75rem;">⚠️</div>
+      <p style="color:#FF9090;font-weight:700;font-size:0.9rem;margin-bottom:0.4rem;">Weather data unavailable</p>
+      <p style="color:var(--dim);font-size:0.78rem;margin-bottom:1.25rem;line-height:1.5;">Could not reach the weather service.<br>Check your connection and try again.</p>
+      <p id="dash-error-msg" style="color:rgba(255,144,144,0.4);font-size:0.65rem;margin-bottom:1.25rem;font-family:monospace;"></p>
+      <button class="btn-primary" onclick="loadWeather()" style="width:auto;padding:0.72rem 2rem;">↺ Try Again</button>
+    </div>
+
+    <!-- Ready content -->
+    <div id="dash-ready" class="hidden">
+
+      <!-- Weather card -->
+      <div class="weather-card">
+        <div class="weather-emoji" id="w-emoji">⛅</div>
+        <div class="weather-main">
+          <div class="weather-temp" id="w-temp">--°C</div>
+          <div class="weather-label" id="w-label">--</div>
+          <div class="weather-sub" id="w-sub">--</div>
+        </div>
+        <div class="weather-stats" id="w-stats"></div>
+      </div>
+
+      <!-- Tab bar -->
+      <div class="dash-tabs">
+        <button class="dash-tab active" onclick="switchDashTab('advisory')">🐝 Advisory</button>
+        <button class="dash-tab"        onclick="switchDashTab('forecast')">📅 5-Day</button>
+        <button class="dash-tab"        onclick="switchDashTab('insights')">📋 Insights</button>
+      </div>
+
+      <!-- Advisory tab -->
+      <div class="tab-panel active" id="tab-advisory">
+        <div id="advisory-cards"></div>
+        <div class="card" id="condition-chips" style="border:1px solid rgba(255,184,0,0.1);">
+          <p class="label" style="margin-bottom:0.6rem;">Weather Conditions Summary</p>
+          <div class="chip-row" id="chip-row"></div>
+        </div>
+      </div>
+
+      <!-- Forecast tab -->
+      <div class="tab-panel" id="tab-forecast">
+        <div id="forecast-cards"></div>
+      </div>
+
+      <!-- Insights tab -->
+      <div class="tab-panel" id="tab-insights">
+        <div class="card" style="border:1px solid rgba(255,184,0,0.1);">
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.85rem;">
+            <span style="font-size:1.1rem;">🐝</span>
+            <p class="label">Beekeeper Insights for Now</p>
+          </div>
+          <div id="insights-list">
+            <p style="color:var(--dim);font-size:0.82rem;font-style:italic;">Analysing conditions…</p>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /dash-ready -->
+  </div><!-- /main-content -->
+
+  <footer>© 2025 OMG Orchard · APITECH · Beehive Weather Intelligence · Philippines · All rights reserved</footer>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+<!-- ⚙️ APITECH CONFIG — fill in your keys here -->
+<script>
+  // ── Anthropic API key (for AI insights tab) ──────────────
+  // Get yours free at: https://console.anthropic.com
+  window.ANTHROPIC_KEY = 'YOUR_ANTHROPIC_KEY_HERE';
+
+  // ── Supabase (for cross-device accounts + remember me) ───
+  // Free setup: https://supabase.com → New project → Settings → API
+  // Then: Authentication → Settings → disable "Confirm email" for easy testing
+  window.SUPABASE_URL      = 'YOUR_SUPABASE_URL_HERE';
+  window.SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY_HERE';
+</script>
+
+<script src="app.js"></script>
+</body>
+</html>

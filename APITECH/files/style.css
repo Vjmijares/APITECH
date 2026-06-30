@@ -1,0 +1,393 @@
+/* ── Reset & Base ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black   : #060810;
+      --deep    : #0B1220;
+      --navy    : #0D1F3C;
+      --accent  : #FFB800;
+      --accentD : #CC8800;
+      --accentL : #FFD966;
+      --green   : #00C9A7;
+      --red     : #FF4B4B;
+      --orange  : #FF8C00;
+      --snow    : #F0F6FF;
+      --dim     : rgba(140,170,220,0.55);
+      --border  : rgba(255,184,0,0.18);
+      --glass   : rgba(255,255,255,0.05);
+      --card-bg : rgba(13,31,60,0.82);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--black);
+      color: var(--snow);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Screens ──────────────────────────────────────────── */
+    .screen { display: none; min-height: 100vh; position: relative; overflow: hidden; }
+    .screen.active { display: flex; flex-direction: column; }
+
+    /* ── Honeycomb background ─────────────────────────────── */
+    .hex-bg {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    .hex-bg svg { width: 100%; height: 100%; opacity: 0.04; }
+    .hex-bg::after {
+      content: '';
+      position: absolute; top: 15%; left: 50%; transform: translateX(-50%);
+      width: 600px; height: 600px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,184,0,0.07) 0%, transparent 70%);
+    }
+
+    /* ── Typography ───────────────────────────────────────── */
+    .brand-name {
+      font-family: Georgia, serif;
+      font-weight: 900;
+      font-size: 2.4rem;
+      letter-spacing: -0.04em;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .brand-sub { color: var(--dim); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; }
+    .label { color: var(--dim); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+
+    /* ── Card ─────────────────────────────────────────────── */
+    .card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 1rem 1.1rem;
+    }
+
+    /* ── Inputs ───────────────────────────────────────────── */
+    .field { margin-bottom: 1.1rem; }
+    .field label { display: block; color: var(--dim); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; margin-bottom: 0.35rem; }
+    .field input {
+      width: 100%; padding: 0.7rem 1rem;
+      background: var(--glass); border: 1px solid rgba(255,184,0,0.2);
+      border-radius: 10px; color: var(--snow); font-size: 0.9rem; outline: none;
+      font-family: inherit;
+    }
+    .field input:focus { border-color: rgba(255,184,0,0.5); }
+    .pw-wrap { position: relative; }
+    .pw-toggle {
+      position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; padding: 0; color: var(--dim);
+      display: flex; align-items: center;
+    }
+
+    /* ── Buttons ──────────────────────────────────────────── */
+    .btn-primary {
+      width: 100%; padding: 0.88rem; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accentL));
+      color: var(--black); font-weight: 800; font-size: 0.95rem;
+      cursor: pointer; letter-spacing: 0.03em; font-family: inherit;
+      box-shadow: 0 6px 24px rgba(255,184,0,0.3);
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.45; cursor: wait; transform: none; }
+
+    .btn-ghost {
+      padding: 0.65rem 1rem; border-radius: 10px;
+      border: 1px solid var(--border); background: transparent;
+      color: var(--dim); font-weight: 600; font-size: 0.82rem;
+      cursor: pointer; font-family: inherit;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-ghost:hover { border-color: rgba(255,184,0,0.4); color: var(--accent); }
+
+    /* ── Error box ────────────────────────────────────────── */
+    .error-box {
+      background: rgba(255,75,75,0.12); border: 1px solid rgba(255,75,75,0.3);
+      border-radius: 8px; padding: 0.55rem 0.9rem;
+      color: #FF9090; font-size: 0.8rem; margin-bottom: 1rem;
+    }
+
+    /* ── Tab toggle ───────────────────────────────────────── */
+    .tab-bar {
+      display: flex; background: rgba(0,0,0,0.4);
+      border-radius: 10px; padding: 3px; margin-bottom: 1.6rem;
+    }
+    .tab-btn {
+      flex: 1; padding: 0.5rem; border-radius: 8px; border: none;
+      cursor: pointer; font-weight: 700; font-size: 0.82rem; letter-spacing: 0.04em;
+      font-family: inherit; transition: all 0.18s;
+      background: transparent; color: var(--dim);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accentL));
+      color: var(--black);
+    }
+
+    /* ── Navbar ───────────────────────────────────────────── */
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.7rem 1.1rem;
+      background: rgba(6,8,16,0.92); backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255,184,0,0.12);
+      flex-shrink: 0;
+    }
+    .navbar .brand { display: flex; align-items: center; gap: 0.5rem; }
+    .navbar .brand-name { font-size: 1rem; }
+    .navbar .brand-by { color: var(--dim); font-size: 0.6rem; letter-spacing: 0.06em; }
+    .live-badge {
+      background: rgba(255,184,0,0.12); color: var(--accent);
+      font-size: 0.58rem; font-weight: 700; letter-spacing: 0.1em;
+      padding: 0.12rem 0.45rem; border-radius: 4px;
+      border: 1px solid rgba(255,184,0,0.25);
+    }
+    .navbar .spacer { flex: 1; }
+    .navbar .user-name { color: var(--dim); font-size: 0.72rem; }
+
+    /* ── Advisory card ────────────────────────────────────── */
+    .advisory-card {
+      border-radius: 14px; padding: 0;
+      background: var(--card-bg); overflow: hidden;
+      margin-bottom: 0.75rem;
+    }
+    .advisory-header {
+      display: flex; align-items: center; gap: 0.8rem;
+      padding: 1rem 1.1rem; cursor: pointer;
+    }
+    .advisory-emoji { font-size: 1.9rem; flex-shrink: 0; }
+    .advisory-meta { flex: 1; }
+    .advisory-tag { color: var(--dim); font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; margin-bottom: 0.18rem; }
+    .advisory-status { font-weight: 800; font-size: 0.95rem; line-height: 1.2; }
+    .advisory-title { color: var(--dim); font-size: 0.72rem; margin-top: 0.15rem; }
+    .advisory-chevron { color: var(--dim); font-size: 0.85rem; flex-shrink: 0; transition: transform 0.2s; }
+    .advisory-card.open .advisory-chevron { transform: rotate(180deg); }
+    .advisory-body {
+      display: none; padding: 0 1.1rem 1rem;
+      border-top: 1px solid rgba(255,184,0,0.1);
+    }
+    .advisory-card.open .advisory-body { display: block; }
+    .advisory-section-label { color: var(--dim); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; margin: 0.75rem 0 0.4rem; }
+    .advisory-reason { display: flex; gap: 0.45rem; color: #FFCC55; font-size: 0.78rem; margin-bottom: 0.28rem; }
+    .advisory-action { display: flex; gap: 0.45rem; color: var(--snow); font-size: 0.78rem; margin-bottom: 0.28rem; }
+    .advisory-action .arrow { font-weight: 700; flex-shrink: 0; }
+
+    /* ── Condition chips ──────────────────────────────────── */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .chip {
+      font-size: 0.72rem; border-radius: 6px; padding: 0.2rem 0.55rem;
+      font-weight: 600;
+    }
+    .chip.good { background: rgba(0,201,167,0.12); border: 1px solid rgba(0,201,167,0.25); color: var(--green); }
+    .chip.bad  { background: rgba(255,75,75,0.1);  border: 1px solid rgba(255,75,75,0.22);  color: #FF9090; }
+
+    /* ── Forecast cards ───────────────────────────────────── */
+    .forecast-card {
+      background: var(--card-bg); border: 1px solid rgba(255,184,0,0.1);
+      border-radius: 12px; padding: 0.8rem 1rem; margin-bottom: 0.5rem;
+    }
+    .forecast-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.45rem; }
+    .forecast-day { min-width: 82px; }
+    .forecast-day .day-label { color: var(--accent); font-weight: 700; font-size: 0.82rem; }
+    .forecast-day .day-date  { color: var(--dim); font-size: 0.62rem; }
+    .forecast-emoji { font-size: 1.3rem; }
+    .forecast-info { flex: 1; }
+    .forecast-info .sky  { color: var(--snow); font-size: 0.76rem; }
+    .forecast-info .meta { color: var(--dim); font-size: 0.63rem; margin-top: 2px; }
+    .badge-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .badge { font-size: 0.62rem; font-weight: 700; border-radius: 5px; padding: 0.18rem 0.5rem; }
+    .badge.ok   { color: var(--green); background: rgba(0,201,167,0.12); border: 1px solid rgba(0,201,167,0.25); }
+    .badge.warn { color: var(--red);   background: rgba(255,75,75,0.1);  border: 1px solid rgba(255,75,75,0.22); }
+
+    /* ── Weather card ─────────────────────────────────────── */
+    .weather-card {
+      background: rgba(13,31,60,0.9); border: 1px solid rgba(255,184,0,0.18);
+      border-radius: 18px; padding: 1.2rem 1.4rem; margin-bottom: 0.85rem;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+      display: flex; align-items: flex-start; gap: 1rem; flex-wrap: wrap;
+    }
+    .weather-emoji { font-size: 3rem; line-height: 1; flex-shrink: 0; }
+    .weather-main { flex: 1; min-width: 140px; }
+    .weather-temp { color: var(--accent); font-size: 2.6rem; font-weight: 900; line-height: 1; letter-spacing: -0.03em; }
+    .weather-label { color: var(--snow); font-size: 0.85rem; margin-top: 3px; }
+    .weather-sub   { color: var(--dim); font-size: 0.7rem; margin-top: 4px; }
+    .weather-stats { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.76rem; color: var(--dim); }
+    .weather-stats strong { color: var(--snow); }
+
+    /* ── Location bar ─────────────────────────────────────── */
+    .loc-bar {
+      display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+      background: rgba(255,184,0,0.06); border: 1px solid rgba(255,184,0,0.15);
+      border-radius: 12px; padding: 0.65rem 1rem; margin-bottom: 0.9rem;
+    }
+    .loc-bar .loc-icon { font-size: 1.1rem; }
+    .loc-bar .loc-name  { color: var(--accent); font-weight: 700; font-size: 0.92rem; }
+    .loc-bar .loc-coords{ color: var(--dim); font-size: 0.62rem; margin-top: 1px; }
+    .loc-bar .loc-time  { margin-left: auto; display: flex; align-items: center; gap: 0.4rem; font-size: 0.62rem; color: var(--dim); }
+
+    /* ── Insights ─────────────────────────────────────────── */
+    .insight-item { display: flex; gap: 0.65rem; padding-bottom: 0.8rem; margin-bottom: 0.8rem; border-bottom: 1px solid rgba(255,184,0,0.08); }
+    .insight-item:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: none; }
+    .insight-num {
+      min-width: 22px; height: 22px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accentL));
+      color: var(--black); font-weight: 900; font-size: 0.72rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 2px;
+    }
+    .insight-text { color: var(--snow); font-size: 0.83rem; line-height: 1.6; }
+
+    /* ── Tile map ─────────────────────────────────────────── */
+    .tile-map {
+      border-radius: 14px; overflow: hidden;
+      border: 1px solid rgba(255,184,0,0.18);
+      margin-bottom: 0.9rem; height: 160px;
+      position: relative; background: #1a2035;
+    }
+    .tile-map canvas, .tile-map img { pointer-events: none; }
+    .tile-map .map-label {
+      position: absolute; top: 8px; left: 8px; z-index: 10;
+      background: rgba(6,8,16,0.88); backdrop-filter: blur(8px);
+      border-radius: 8px; padding: 0.28rem 0.65rem;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; gap: 0.35rem;
+      color: var(--accent); font-size: 0.72rem; font-weight: 700;
+    }
+    .tile-map .osm-credit {
+      position: absolute; bottom: 4px; right: 6px; z-index: 10;
+      color: rgba(255,255,255,0.28); font-size: 0.55rem;
+    }
+
+    /* ── Dashboard tabs ───────────────────────────────────── */
+    .dash-tabs { display: flex; gap: 0.38rem; margin-bottom: 0.85rem; }
+    .dash-tab {
+      flex: 1; padding: 0.5rem 0.3rem; border-radius: 9px; border: 1px solid rgba(255,184,0,0.1);
+      cursor: pointer; background: rgba(255,255,255,0.04);
+      color: var(--dim); font-weight: 700; font-size: 0.73rem;
+      transition: all 0.18s; font-family: inherit;
+    }
+    .dash-tab.active {
+      background: linear-gradient(135deg, var(--accent), var(--accentL));
+      color: var(--black); border-color: transparent;
+    }
+
+    /* ── Tab panels ───────────────────────────────────────── */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── Map screen ───────────────────────────────────────── */
+    #screen-pin { flex-direction: column; }
+    #map { flex: 1; position: relative; min-height: 0; }
+    #leaflet-map { width: 100%; height: 100%; position: absolute; inset: 0; z-index: 1; }
+    .map-overlay {
+      position: absolute; inset: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .map-overlay.hidden { display: none; }
+    .map-card {
+      background: rgba(6,8,16,0.92); backdrop-filter: blur(20px);
+      border: 1px solid var(--border); border-radius: 20px;
+      padding: 2rem 2.25rem; text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+      max-width: 300px; width: calc(100% - 3rem);
+    }
+    .map-card h2 { color: var(--accent); font-size: 1.2rem; margin: 0.85rem 0 0.35rem; }
+    .map-card p  { color: var(--dim); font-size: 0.8rem; line-height: 1.6; margin: 0 0 1.5rem; }
+
+    .finding-overlay {
+      position: absolute; inset: 0; z-index: 20;
+      background: rgba(6,8,16,0.55); backdrop-filter: blur(3px);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .finding-overlay.hidden { display: none; }
+    .finding-card {
+      background: rgba(6,8,16,0.92); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 1.5rem 2rem; text-align: center;
+    }
+    .finding-card p.title { color: var(--accent); font-weight: 700; font-size: 1rem; margin: 0.75rem 0 0.3rem; }
+    .finding-card p.sub   { color: var(--dim); font-size: 0.75rem; margin: 0; }
+
+    .tap-hint {
+      position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+      z-index: 20; pointer-events: none; white-space: nowrap;
+    }
+    .tap-hint span {
+      background: rgba(6,8,16,0.92); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 0.6rem 1.2rem; font-size: 0.82rem;
+      font-weight: 700; color: var(--accent);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+
+    .pin-bottom {
+      flex-shrink: 0; position: relative; z-index: 10;
+      background: rgba(6,8,16,0.97); backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border); padding: 1rem 1.15rem 1.1rem;
+    }
+    .pin-bottom.hidden { display: none; }
+    .pin-info { display: flex; align-items: flex-start; gap: 0.85rem; margin-bottom: 0.9rem; }
+    .pin-icon {
+      width: 42px; height: 42px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accentL));
+      border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; box-shadow: 0 4px 14px rgba(255,184,0,0.4);
+    }
+    .pin-icon span { transform: rotate(45deg); display: block; }
+    .pin-addr  { color: var(--accent); font-weight: 700; font-size: 0.95rem; margin-bottom: 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pin-coords{ color: var(--dim); font-size: 0.63rem; }
+    .pin-hint  { color: rgba(140,170,220,0.28); font-size: 0.6rem; margin-top: 0.25rem; }
+    .pin-actions { display: flex; gap: 0.6rem; }
+
+    /* ── Manual banner ────────────────────────────────────── */
+    .manual-banner {
+      flex-shrink: 0; z-index: 10; padding: 0.6rem 1.1rem;
+      background: rgba(255,140,0,0.12); border-bottom: 1px solid rgba(255,140,0,0.3);
+      display: none; align-items: center; gap: 0.65rem;
+    }
+    .manual-banner.visible { display: flex; }
+    .manual-banner .title { color: #FFB347; font-weight: 700; font-size: 0.82rem; }
+    .manual-banner .sub   { color: var(--dim); font-size: 0.65rem; }
+
+    /* ── Footer ───────────────────────────────────────────── */
+    footer {
+      text-align: center; padding: 0.55rem 1rem;
+      background: rgba(6,8,16,0.92); backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255,184,0,0.08);
+      color: rgba(140,170,220,0.28); font-size: 0.62rem; letter-spacing: 0.05em;
+      flex-shrink: 0;
+    }
+
+    /* ── Utility ──────────────────────────────────────────── */
+    .hidden { display: none !important; }
+    .z1 { position: relative; z-index: 1; }
+    .main-content { max-width: 680px; margin: 0 auto; padding: 1.1rem 1rem 5rem; flex: 1; }
+    .loading-spinner { text-align: center; padding: 4rem 0; }
+    .loading-spinner .bee { font-size: 3rem; display: inline-block; animation: bspin 1.2s linear infinite; }
+    .loading-spinner p { color: var(--dim); margin-top: 1rem; font-size: 0.85rem; }
+
+    @keyframes bspin { to { transform: rotate(360deg); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.3s ease; }
+
+    /* ── Auth screen ──────────────────────────────────────── */
+    #screen-auth {
+      align-items: center; justify-content: center;
+      padding: 1.5rem 1rem;
+      background: linear-gradient(145deg, var(--black) 0%, #0D1F3C 60%, #0D2B0D 100%);
+    }
+    .auth-wrap { position: relative; z-index: 1; width: 100%; max-width: 400px; }
+    .auth-brand { text-align: center; margin-bottom: 2.5rem; }
+    .auth-brand .brand-name { font-size: 2.4rem; display: block; margin: 0.6rem 0 0.1rem; }
+    .auth-card {
+      background: rgba(13,31,60,0.7); backdrop-filter: blur(20px);
+      border: 1px solid var(--border); border-radius: 20px;
+      padding: 2rem 1.75rem;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,184,0,0.12);
+    }
+    .auth-footer { text-align: center; color: rgba(140,170,220,0.28); font-size: 0.65rem; margin-top: 1.5rem; }
+
+    /* ── Logo SVG ─────────────────────────────────────────── */
+    .logo-sm { width: 24px; height: 24px; }
+    .logo-lg { width: 56px; height: 56px; }
+    .logo-md { width: 26px; height: 26px; }
